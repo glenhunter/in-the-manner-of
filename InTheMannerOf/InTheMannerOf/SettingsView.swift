@@ -10,14 +10,29 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     var wordBank: WordBank
+    var onStartNewGame: (Difficulty?) -> Void
 
     @State private var showingRules = false
     @State private var showingWords = false
+    @State private var showingDifficultySelection = false
 
     var body: some View {
         NavigationStack {
             List {
                 Section("Game") {
+                    Button(action: { showingDifficultySelection = true }) {
+                        HStack {
+                            Image(systemName: "play.fill")
+                                .foregroundColor(.green)
+                            Text("New Game")
+                                .foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.secondary)
+                                .font(.caption)
+                        }
+                    }
+
                     Button(action: { showingRules = true }) {
                         HStack {
                             Image(systemName: "book.fill")
@@ -61,6 +76,12 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingWords) {
                 WordsManagementView(wordBank: wordBank)
+            }
+            .sheet(isPresented: $showingDifficultySelection) {
+                DifficultySelectionView { difficulty in
+                    onStartNewGame(difficulty)
+                    dismiss()
+                }
             }
         }
     }
@@ -154,7 +175,7 @@ struct BulletPoint: View {
 }
 
 #Preview {
-    SettingsView(wordBank: WordBank())
+    SettingsView(wordBank: WordBank()) { _ in }
 }
 
 #Preview("Rules") {
